@@ -22,7 +22,7 @@ Expo (React Native) + Expo Router (`src/app`) · expo-sqlite + Drizzle ORM · Zu
 
 ## UI rules — minimalist monochrome
 - Colours only from `useTheme().colors` (black/white/greys). No hex values in components, no status colours (no red/green).
-  **One exception (owner decision, Dec 15, 2026):** the seasonal Christmas lights (`christmasBulbs` in `src/theme`, used only by `src/components/ChristmasDecor.tsx`, Dec 1 – Jan 6). Never for amounts, status or buttons.
+  **One exception (owner decision, Dec 15, 2026):** the seasonal Christmas lights (`christmasBulbs` in `src/theme`, used only by `src/components/ChristmasDecor.tsx`, in dark and light mode, Dec 1 – Jan 6). Never for amounts, status or buttons.
 - Emphasis = contrast, weight, inverse fill. One primary (inverse) button per screen.
 - Over budget → inverse chip "OVER"; near limit → outlined chip; info → `textSecondary`/`textMuted`.
 - Amounts use `typography.amount` / `amountLarge` (tabular digits).

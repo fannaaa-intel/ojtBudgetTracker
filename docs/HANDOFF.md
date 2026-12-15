@@ -41,10 +41,10 @@ Read in this order: **CLAUDE.md** (rules) → **plan.md** (decisions + checklist
 | 4 Real phones + loose ends | ✅ plan.md §6b items 1–6 (`1fd101b`, build 4 `50476e8` installed and running — seen in the owner's screenshots) |
 | Tutorial video for co-interns | ✅ built 2026-11-13 (not committed yet) — `marketing/video/out/ojt-budget-tutorial.mp4`, ~74 s, English voice-over (en-US Emma) + English captions + original lo-fi + motion graphics. ⏳ owner watches it and asks for changes |
 
-Numbers: 34 test suites / **237 tests** passing · migrations `0000`–`0012` (all additive after 0000; 0010 = `holidays.region`, 0011 = `routes.trip`, 0012 = `budgets.days`) · 28 tables.
+Numbers: 34 test suites / **240 tests** passing · migrations `0000`–`0012` (all additive after 0000; 0010 = `holidays.region`, 0011 = `routes.trip`, 0012 = `budgets.days`) · 28 tables.
 
-**2026-12-15 Christmas look** (JS-only → EAS Update): `ChristmasDecor` via `<Screen festive>` on the tabs (Home also
-`snow`). Bulb colours live in `christmasBulbs` (theme) — the only colour exception. Turns itself off after Jan 6;
+**2026-12-15 Christmas look** (JS-only → EAS Update): `ChristmasDecor` via `<Screen festive>` on the tabs (snow on by
+default; motion = native-driver clocks + `waveKeyframes`). Bulb colours live in `christmasBulbs` (theme) — the only colour exception. Turns itself off after Jan 6;
 nothing to remove. Owner declined react-native-svg (would need a new APK).
 
 **2026-12-15 (shipped as EAS Update `ee72ce01…`, commit `36c4e7a`):** review + polish

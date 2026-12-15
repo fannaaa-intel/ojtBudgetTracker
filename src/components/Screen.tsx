@@ -15,7 +15,7 @@ type Props = {
   insetTop?: boolean;
   /** Tab screens: seasonal decoration at the top (Christmas lights / parols, Dec 1 – Jan 6). */
   festive?: boolean;
-  /** With `festive`, also light snow behind the header in dark mode (Home). */
+  /** With `festive`: snow behind the header (on by default; pass false to leave it out). */
   snow?: boolean;
 };
 
@@ -31,7 +31,7 @@ export const useRevealFocusedInput = () => useContext(RevealContext);
  * Keyboard-safe on every screen: the content area shrinks above the keyboard (Android draws
  * edge-to-edge, so the window itself no longer resizes) and the focused field scrolls into view.
  */
-export function Screen({ title, subtitle, children, scroll = true, footer, insetTop = true, festive = false, snow = false }: Props) {
+export function Screen({ title, subtitle, children, scroll = true, footer, insetTop = true, festive = false, snow = true }: Props) {
   const { colors, spacing } = useTheme();
   const outerRef = useRef<ComponentRef<typeof View>>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);

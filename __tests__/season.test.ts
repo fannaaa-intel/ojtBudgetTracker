@@ -65,3 +65,34 @@ describe('garland geometry', () => {
     expect(s.angle).toBeCloseTo(53.13, 1);
   });
 });
+
+import { betweenPoints, waveKeyframes } from '../src/lib/season';
+
+describe('waveKeyframes', () => {
+  it('is a monotonic 0…1 input with the peak where the phase says', () => {
+    const k = waveKeyframes(0, { samples: 4, low: 0.2 });
+    expect(k.inputRange).toEqual([0, 0.25, 0.5, 0.75, 1]);
+    expect(k.outputRange[0]).toBe(1);
+    expect(k.outputRange[2]).toBe(0.2);
+    expect(k.outputRange[4]).toBe(1);
+  });
+  it('a phase shifts the peak along the loop and stays within low…1', () => {
+    const k = waveKeyframes(0.5, { samples: 4, low: 0.1, sharpness: 3 });
+    expect(k.outputRange[0]).toBe(0.1);
+    expect(k.outputRange[2]).toBe(1);
+    for (const v of waveKeyframes(0.37, { sharpness: 6 }).outputRange) {
+      expect(v).toBeGreaterThanOrEqual(0.2);
+      expect(v).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('betweenPoints', () => {
+  it('puts two lights in each slot, never on an item', () => {
+    const items = hangPoints(360, 2, 10, 64);
+    const lights = betweenPoints(360, 2, 10, 64);
+    expect(lights).toHaveLength(items.length * 2);
+    for (const l of lights) for (const it of items) expect(Math.abs(l.x - it.x)).toBeGreaterThan(10);
+    expect(betweenPoints(0, 2, 10, 64)).toEqual([]);
+  });
+});

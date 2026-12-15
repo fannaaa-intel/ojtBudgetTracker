@@ -70,3 +70,40 @@ export function hangPoints(width: number, swags: number, sag: number, gap: numbe
     return { x, y: wireY(x, width, swags, sag) };
   });
 }
+
+/**
+ * Keyframes for a looping light wave, for Animated.interpolate on a clock that runs 0 → 1.
+ * At clock value x the light is at f((x + phase) mod 1), where f peaks at 1 when u = 0 and falls
+ * to `low` halfway round; `sharpness` > 1 makes short bright flashes (a running light) instead of
+ * a slow breathe. inputRange is always 0…1 in equal steps (monotonic, as interpolate requires).
+ */
+export function waveKeyframes(phase: number, opts: { samples?: number; low?: number; sharpness?: number } = {}): { inputRange: number[]; outputRange: number[] } {
+  const { samples = 16, low = 0.2, sharpness = 1 } = opts;
+  const inputRange: number[] = [];
+  const outputRange: number[] = [];
+  for (let k = 0; k <= samples; k++) {
+    const x = k / samples;
+    const u = (((x + phase) % 1) + 1) % 1;
+    const level = Math.pow((1 + Math.cos(2 * Math.PI * u)) / 2, sharpness);
+    inputRange.push(x);
+    outputRange.push(Math.round((low + (1 - low) * level) * 1000) / 1000);
+  }
+  return { inputRange, outputRange };
+}
+
+/**
+ * Mini lights between hanging items: items sit at the centres of `n` equal slots (as hangPoints),
+ * and two lights sit in each slot either side of the item (thirds), so nothing overlaps.
+ */
+export function betweenPoints(width: number, swags: number, sag: number, gap: number): Point[] {
+  if (width <= 0 || gap <= 0) return [];
+  const n = Math.max(1, Math.floor(width / gap));
+  const third = width / n / 3;
+  const out: Point[] = [];
+  for (let k = 0; k < n * 3; k++) {
+    if (k % 3 === 1) continue; // that third holds the item itself
+    const x = third * (k + 0.5);
+    out.push({ x, y: wireY(x, width, swags, sag) });
+  }
+  return out;
+}
