@@ -78,3 +78,30 @@ export function withShares<T extends { amount: number }>(items: readonly T[]): (
     .sort((a, b) => b.amount - a.amount)
     .map((x) => ({ ...x, pct: total > 0 ? Math.round((x.amount * 100) / total) : 0 }));
 }
+
+/**
+ * The same stretch of the previous period, for a fair "vs last week / month" comparison:
+ * this week Mon→Wed is compared with last week Mon→Wed; Dec 1→15 with Nov 1→15 (clamped to the
+ * shorter month). null for the whole OJT (nothing to compare with).
+ */
+export function previousReportRange(period: ReportPeriod, today: ISODate): { from: ISODate; to: ISODate } | null {
+  if (period === 'week') {
+    const from = addDays(startOfWeek(today), -7);
+    return { from, to: addDays(today, -7) };
+  }
+  if (period === 'month') {
+    const [y, m, d] = today.split('-').map(Number);
+    const py = m === 1 ? y - 1 : y;
+    const pm = m === 1 ? 12 : m - 1;
+    const lastDay = new Date(Date.UTC(py, pm, 0)).getUTCDate();
+    const mm = String(pm).padStart(2, '0');
+    return { from: `${py}-${mm}-01`, to: `${py}-${mm}-${String(Math.min(d, lastDay)).padStart(2, '0')}` };
+  }
+  return null;
+}
+
+/** 'more' / 'less' / 'same' and the size of the difference (centavos, never negative). */
+export function compareTotals(current: number, previous: number): { direction: 'more' | 'less' | 'same'; diff: number } {
+  const diff = current - previous;
+  return { direction: diff > 0 ? 'more' : diff < 0 ? 'less' : 'same', diff: Math.abs(diff) };
+}

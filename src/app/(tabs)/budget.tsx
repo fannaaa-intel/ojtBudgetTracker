@@ -5,7 +5,7 @@ import { BudgetEnvelope } from '@/features/budgets/components/BudgetEnvelope';
 import { SafeToSpendCard } from '@/features/budgets/components/SafeToSpendCard';
 import { useBudgetProgress } from '@/features/budgets/queries';
 import { useGoals } from '@/features/savings/queries';
-import { formatDateLabel } from '@/lib/dates';
+import { formatShortDate } from '@/lib/dates';
 import { useLabels } from '@/store/labels';
 
 export default function Budget() {
@@ -23,7 +23,7 @@ export default function Budget() {
       </Appear>
       {weekly.length > 0 ? (
         <Appear index={1}>
-          <Section title={`This week, until ${formatDateLabel(weekly[0].range.to)}`} icon="calendar-outline">
+          <Section title={`This week, until ${formatShortDate(weekly[0].range.to)}`} icon="calendar-outline">
             {weekly.map((p, i) => (
               <BudgetEnvelope key={p.budget.id} p={p} index={i} last={i === weekly.length - 1} />
             ))}

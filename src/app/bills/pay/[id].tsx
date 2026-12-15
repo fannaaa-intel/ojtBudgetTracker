@@ -6,6 +6,7 @@ import { BillStatusChip } from '@/features/bills/components/BillRow';
 import { getPayment, markBillPaid, remarkBillPaid, unmarkBillPaid, useBillsThisMonth } from '@/features/bills/queries';
 import { useProfile } from '@/features/profile/queries';
 import { setSharePaid, useBillSplit } from '@/features/roommates/queries';
+import { getTransactionInput } from '@/features/transactions/queries';
 import { useElectricityRate } from '@/features/settings/appSettings';
 import { billStatusLabel, kwhCost, parseKwh } from '@/lib/bills';
 import { formatDateLabel, todayManila } from '@/lib/dates';
@@ -48,6 +49,9 @@ export default function PayBill() {
   const res = isSplit ? computeSplit(total, b.bill.splitMode, split.shares) : null;
   const parts = res?.ok ? res.split : null;
   const shareOf = (roommateId: number) => parts?.shares.find((s) => s.roommateId === roommateId)?.amount ?? 0;
+  // What the intern actually paid (their share, or the whole bill) lives on the logged expense.
+  const paidAmount = b.payment?.transactionId != null ? getTransactionInput(b.payment.transactionId)?.amount : undefined;
+  const paidShareOnly = b.payment != null && paidAmount != null && paidAmount !== b.payment.amount;
 
   function pay() {
     const billTotal = toCentavos(amountText);
@@ -77,10 +81,12 @@ export default function PayBill() {
       <BillStatusChip status={b.status} label={billStatusLabel(b.status, today, b.dueDate)} />
       {b.payment ? (
         <View style={{ gap: spacing.sm }}>
-          <AnimatedAmount value={b.payment.amount} variant="amountLarge" />
-          <AppText tone="secondary">Paid on {formatDateLabel(b.payment.paidAt ?? b.dueDate)}</AppText>
+          <AnimatedAmount value={paidShareOnly ? paidAmount! : b.payment.amount} variant="amountLarge" />
+          <AppText tone="secondary">
+            {paidShareOnly ? 'Your share, paid' : 'Paid'} on {formatDateLabel(b.payment.paidAt ?? b.dueDate)}
+          </AppText>
           <AppText variant="caption" tone="muted">
-            Logged as an expense.
+            {paidShareOnly ? `Whole bill ${formatPeso(b.payment.amount)}. Logged as an expense for your share.` : 'Logged as an expense.'}
           </AppText>
           <Button label="Mark as unpaid" variant="secondary" onPress={undoPaid} />
         </View>

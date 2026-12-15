@@ -146,3 +146,18 @@ export function todayKind(today: ISODate, workdays: readonly number[], holidays:
   if (!isScheduledDay(today, workdays)) return 'off';
   return isWorkday(today, [...workdays], new Set(holidays.keys())) ? 'workday' : 'holiday';
 }
+
+/** 7 → "7", 7.25 → "7.25", 7.5 → "7.5" (at most 2 decimals, never rounded to 1 so 7.25 stays 7.25). */
+export function formatHoursNumber(h: number): string {
+  return String(Math.round(h * 100) / 100);
+}
+
+/** 7.25 → "7.25 h". */
+export function formatHours(h: number): string {
+  return `${formatHoursNumber(h)} h`;
+}
+
+/** [5, 1, 3, 1] → "1,3,5": sorted, unique, only 0–6. The form `ojt_profile.workdays` is stored in. */
+export function serializeWorkdays(days: readonly number[]): string {
+  return [...new Set(days)].filter((n) => Number.isInteger(n) && n >= 0 && n <= 6).sort((a, b) => a - b).join(',');
+}

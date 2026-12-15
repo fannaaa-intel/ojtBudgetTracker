@@ -38,3 +38,15 @@ export function categoryLabel(key: string | null | undefined, dbName: string, mo
 export function parseLabelMode(v: string | null | undefined): LabelMode {
   return v === 'english' ? 'english' : 'taglish';
 }
+
+/**
+ * Category keys whose Taglish or English label contains the text (case ignored), so a search for
+ * "fare" finds Pamasahe entries even though the database stores the Taglish name.
+ */
+export function categoryKeysMatching(text: string): string[] {
+  const q = text.trim().toLowerCase();
+  if (!q) return [];
+  return Object.entries(CATEGORY_WORDS)
+    .filter(([, k]) => WORDS[k].taglish.toLowerCase().includes(q) || WORDS[k].english.toLowerCase().includes(q))
+    .map(([key]) => key);
+}

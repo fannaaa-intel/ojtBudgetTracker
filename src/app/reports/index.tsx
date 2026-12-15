@@ -1,9 +1,10 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { AnimatedAmount, Appear, AppText, BarChart, Chip, ChipRow, EmptyState, HBarRow, IconBadge, ListRow, Screen, Section } from '@/components';
 import { ExportRows } from '@/features/export/ExportRows';
 import { useReport } from '@/features/reports/queries';
-import { formatDateLabel } from '@/lib/dates';
+import { formatDateLabel, formatShortDate } from '@/lib/dates';
 import { formatPeso } from '@/lib/money';
 import { barFractions, highlightIndex, REPORT_PERIOD_LABEL, type ReportPeriod } from '@/lib/reports';
 import { useLabels } from '@/store/labels';
@@ -19,6 +20,9 @@ export default function Reports() {
   const { cat, w } = useLabels();
   const catFractions = barFractions(r.categories.map((c) => c.amount));
   const top = r.series[highlightIndex(r.series.map((p) => p.amount))];
+  const byWeek = r.days > 31;
+  // Bar labels are short ("15", "M"); the caption names the day (or week) in full.
+  const topLabel = top ? (byWeek ? `Week of ${formatShortDate(top.key)}` : formatShortDate(top.key)) : '';
 
   return (
     <Screen insetTop={false} title="Reports" subtitle={`${formatDateLabel(r.from)} – ${formatDateLabel(r.to)}`}>
@@ -40,6 +44,20 @@ export default function Reports() {
           <AppText variant="caption" tone="secondary">
             {formatPeso(r.avgPerDay)} a day on average
           </AppText>
+          {r.comparison && (r.total > 0 || r.comparison.diff > 0) ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+              <Ionicons
+                name={r.comparison.direction === 'more' ? 'trending-up-outline' : r.comparison.direction === 'less' ? 'trending-down-outline' : 'remove-outline'}
+                size={16}
+                color={colors.textSecondary}
+              />
+              <AppText variant="caption" tone="secondary" style={{ flex: 1 }}>
+                {r.comparison.direction === 'same'
+                  ? `Same as the same days last ${period === 'week' ? 'week' : 'month'}`
+                  : `${formatPeso(r.comparison.diff)} ${r.comparison.direction} than the same days last ${period === 'week' ? 'week' : 'month'}`}
+              </AppText>
+            </View>
+          ) : null}
           {r.oneTime > 0 ? (
             <AppText variant="caption" tone="muted">
               Includes {formatPeso(r.oneTime)} one-time
@@ -49,13 +67,13 @@ export default function Reports() {
       </Appear>
 
       <Appear index={1}>
-        <Section title={r.series.length > 31 || r.days > 31 ? 'By week' : 'By day'} icon="bar-chart-outline">
+        <Section title={byWeek ? 'By week' : 'By day'} icon="bar-chart-outline">
           {r.total > 0 ? (
             <View style={{ paddingVertical: spacing.lg, gap: spacing.md }}>
-              <BarChart points={r.series} accessibilityLabel={top ? `Highest: ${top.label}, ${formatPeso(top.amount)}` : 'No spending'} />
+              <BarChart points={r.series} accessibilityLabel={top ? `Highest: ${topLabel}, ${formatPeso(top.amount)}` : 'No spending'} />
               {top ? (
                 <AppText variant="caption" tone="secondary">
-                  Highest: {top.label}, {formatPeso(top.amount)}
+                  Highest: {topLabel}, {formatPeso(top.amount)}
                 </AppText>
               ) : null}
             </View>

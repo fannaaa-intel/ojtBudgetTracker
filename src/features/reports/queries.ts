@@ -3,7 +3,7 @@ import { db } from '@/db/client';
 import { transactions } from '@/db/schema';
 import { useDbQuery } from '@/db/useDbQuery';
 import { todayManila, type ISODate } from '@/lib/dates';
-import { averagePerDay, dayCount, reportRange, spendingSeries, withShares, type ReportPeriod } from '@/lib/reports';
+import { averagePerDay, compareTotals, dayCount, previousReportRange, reportRange, spendingSeries, withShares, type ReportPeriod } from '@/lib/reports';
 import { getProfile } from '../profile/queries';
 import { categoryFamilyIds, getCategoryTree, notDeleted, sumAmount, sumOneTime } from '../transactions/queries';
 
@@ -25,6 +25,9 @@ export function getReport(period: ReportPeriod, today: ISODate = todayManila()) 
   const tree = getCategoryTree();
   const categories = withShares(tree.map((p) => ({ key: p.key, name: p.name, bucket: p.bucket, amount: sumAmount('expense', from, to, categoryFamilyIds(p.id)) })));
   const gala = categories.filter((c) => c.bucket === 'gala').reduce((s, c) => s + c.amount, 0);
+  // Same stretch of last week / month, so a Wednesday is never compared with a whole week.
+  const prev = previousReportRange(period, today);
+  const comparison = prev ? compareTotals(total, sumAmount('expense', prev.from, prev.to)) : null;
   return {
     period,
     from,
@@ -37,6 +40,7 @@ export function getReport(period: ReportPeriod, today: ISODate = todayManila()) 
     gala,
     categories,
     series: spendingSeries(dailyTotals(from, to), from, to),
+    comparison,
   };
 }
 

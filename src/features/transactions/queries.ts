@@ -2,10 +2,12 @@
  * Transaction reads/writes. Synchronous (expo-sqlite). Every read that feeds a total
  * goes through notDeleted() — soft-deleted rows never count.
  */
-import { and, asc, desc, eq, gte, inArray, isNull, lte, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { db } from '@/db/client';
 import { categories, incomeSources, transactions, wallets } from '@/db/schema';
+import { categoryKeysMatching } from '@/lib/labels';
+import { toCentavos } from '@/lib/money';
 import { parseTags, serializeTags } from '@/lib/tags';
 import type { TxKind } from '@/lib/transactions';
 
@@ -110,7 +112,38 @@ export type TxListItem = {
   sourceName: string | null;
 };
 
-export function listTransactions(opts: { limit?: number; date?: string } = {}): TxListItem[] {
+export type TxListOptions = {
+  limit?: number;
+  date?: string;
+  /** Only one kind (History filter chips). */
+  kind?: 'expense' | 'income' | 'transfer';
+  /** Free text: matches the note, category (Taglish or English label), parent category or income source; a number also matches the amount. */
+  search?: string;
+};
+
+/** `col LIKE %text%`, with % and _ typed by the user matched literally. */
+function contains(col: SQL | typeof transactions.note, text: string): SQL {
+  const pattern = `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  return sql`${col} like ${pattern} escape '\\'`;
+}
+
+function searchWhere(search: string | undefined): SQL | undefined {
+  const q = search?.trim();
+  if (!q) return undefined;
+  const amount = /^[₱\d.,\s]+$/.test(q) ? toCentavos(q) : null;
+  const keys = categoryKeysMatching(q);
+  return or(
+    keys.length ? inArray(categories.key, keys) : undefined,
+    keys.length ? inArray(parentCat.key, keys) : undefined,
+    contains(transactions.note, q),
+    contains(sql`${categories.name}`, q),
+    contains(sql`${parentCat.name}`, q),
+    contains(sql`${incomeSources.name}`, q),
+    amount != null && amount > 0 ? eq(transactions.amount, amount) : undefined,
+  );
+}
+
+export function listTransactions(opts: TxListOptions = {}): TxListItem[] {
   return db
     .select({
       id: transactions.id,
@@ -131,7 +164,14 @@ export function listTransactions(opts: { limit?: number; date?: string } = {}): 
     .leftJoin(categories, eq(categories.id, transactions.categoryId))
     .leftJoin(parentCat, eq(parentCat.id, categories.parentId))
     .leftJoin(incomeSources, eq(incomeSources.id, transactions.incomeSourceId))
-    .where(and(notDeleted(), opts.date ? eq(transactions.date, opts.date) : undefined))
+    .where(
+      and(
+        notDeleted(),
+        opts.date ? eq(transactions.date, opts.date) : undefined,
+        opts.kind ? eq(transactions.kind, opts.kind) : undefined,
+        searchWhere(opts.search),
+      ),
+    )
     .orderBy(desc(transactions.date), desc(transactions.id))
     .limit(opts.limit ?? 300)
     .all();

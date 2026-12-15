@@ -2,8 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { AppText, Button, Screen } from '@/components';
 import { TransactionForm } from '@/features/transactions/components/TransactionForm';
-import { getTransactionInput, getTransfer, restoreTransaction, softDeleteTransaction, updateTransaction } from '@/features/transactions/queries';
-import { formatDateLabel } from '@/lib/dates';
+import { requireUserId } from '@/features/profile/queries';
+import { addTransaction, getTransactionInput, getTransfer, restoreTransaction, softDeleteTransaction, updateTransaction } from '@/features/transactions/queries';
+import { formatDateLabel, todayManila } from '@/lib/dates';
 import { formatPeso } from '@/lib/money';
 import { showSnack } from '@/store/snackbar';
 
@@ -57,6 +58,13 @@ export default function EditTransaction() {
         updateTransaction(id, input);
         router.back();
         showSnack('Changes saved', { label: 'Undo', onPress: () => updateTransaction(id, before) });
+      }}
+      onDuplicate={() => {
+        // A copy of the entry as saved (not unsaved edits), dated today. A commute keeps its route,
+        // so "already logged today" on the Add tab still counts it.
+        const copyId = addTransaction(requireUserId(), { ...before, date: todayManila() });
+        router.back();
+        showSnack(`Logged again today, ${formatPeso(before.amount)}`, { label: 'Undo', onPress: () => softDeleteTransaction(copyId) });
       }}
       onDelete={() => {
         softDeleteTransaction(id);

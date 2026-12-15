@@ -3,10 +3,9 @@ import { Appear, AppText, Button, Chip, EmptyState, ListRow, Screen, Section } f
 import { OjtProgressCard } from '@/features/ojt/components/OjtProgressCard';
 import { markWorked, removeOjtDays, useOjtState } from '@/features/ojt/queries';
 import { formatDateLabel } from '@/lib/dates';
-import { OJT_STATUS_LABEL } from '@/lib/ojt';
+import { formatHours, OJT_STATUS_LABEL } from '@/lib/ojt';
 import { showSnack } from '@/store/snackbar';
 
-const fmtHours = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 
 /** Every workday since the start date. Unlogged days count 0 hours until marked. */
 export default function OjtLog() {
@@ -53,7 +52,7 @@ export default function OjtLog() {
                   subtitle={subtitle || undefined}
                   right={status ? <Chip label={status} status="plain" /> : <Chip label="Not logged" status="outline" />}
                   status={status ?? 'Not logged'}
-                  value={e.log && e.log.hours > 0 ? fmtHours(e.log.hours) : undefined}
+                  value={e.log && e.log.hours > 0 ? formatHours(e.log.hours) : undefined}
                   onPress={() => router.push({ pathname: '/ojt/[date]', params: { date: e.date } })}
                   last={i === s.timeline.length - 1}
                 />

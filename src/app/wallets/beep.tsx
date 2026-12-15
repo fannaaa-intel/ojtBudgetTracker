@@ -28,13 +28,14 @@ export default function BeepCard() {
   }
 
   if (!s.beep) {
-    const opening = toCentavos(openingText);
+    // Blank = ₱0 (a new card); anything typed must be a valid amount.
+    const opening = openingText.trim() === '' ? 0 : toCentavos(openingText);
     return (
       <Screen
         insetTop={false}
         title="Add your Beep card"
         subtitle="Pay trains and the Carousel from the card. We'll tell you when it's low."
-        footer={<Button label="Add card" disabled={opening == null || opening < 0} onPress={() => createBeep(requireUserId(), opening ?? 0)} />}
+        footer={<Button label="Add card" disabled={opening == null || opening < 0} onPress={() => (createBeep(requireUserId(), opening ?? 0), showSnack('Beep card added'))} />}
       >
         <TextField label="Current balance (₱)" value={openingText} onChangeText={setOpeningText} keyboardType="decimal-pad" placeholder="0.00" hint="Check it at a station reader or ticket machine." />
       </Screen>
@@ -55,7 +56,7 @@ export default function BeepCard() {
           {s.perTrip > 0 ? (
             <>
               <AppText variant="caption" tone="inverse" style={{ opacity: 0.85 }}>
-                About {Math.floor(s.balance / s.perTrip)} {s.trip === 'round' ? 'round trips' : 'one-way trips'} left
+                About {Math.max(0, Math.floor(s.balance / s.perTrip))} {s.trip === 'round' ? 'round trips' : 'one-way trips'} left
               </AppText>
               <AppText variant="caption" tone="inverse" style={{ opacity: 0.65 }}>
                 {formatPeso(s.perTrip)} each on your daily route

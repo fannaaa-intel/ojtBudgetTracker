@@ -4,7 +4,8 @@ import { EraseRow } from '@/features/backup/EraseRow';
 import { useProfile } from '@/features/profile/queries';
 import { useElectricityRate } from '@/features/settings/appSettings';
 import { UpdateRow } from '@/features/updates/UpdateRow';
-import { formatDateLabel } from '@/lib/dates';
+import { formatDateLabel, formatWeekdays } from '@/lib/dates';
+import { parseWorkdays } from '@/lib/ojt';
 import { formatPeso } from '@/lib/money';
 import { REGION_LABEL } from '@/lib/region';
 import { useLabelMode } from '@/store/labels';
@@ -30,7 +31,7 @@ export default function Settings() {
           <ListRow
             icon="calendar-outline"
             title="OJT schedule"
-            subtitle={ojt.requiredHours ? `${ojt.hoursPerDay} h a day, ${ojt.requiredHours} h total` : `Since ${formatDateLabel(ojt.startDate)}, ${ojt.hoursPerDay} h a day`}
+            subtitle={`${formatWeekdays(parseWorkdays(ojt.workdays))}, ${ojt.hoursPerDay} h a day${ojt.requiredHours ? `, ${ojt.requiredHours} h total` : `, since ${formatDateLabel(ojt.startDate)}`}`}
             onPress={() => router.push('/settings/schedule')}
             last
           />

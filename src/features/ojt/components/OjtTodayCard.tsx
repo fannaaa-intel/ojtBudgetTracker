@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AppText, Button, Chip, Section } from '@/components';
-import { OJT_STATUS_LABEL, todayKind } from '@/lib/ojt';
+import { formatHours, OJT_STATUS_LABEL, todayKind } from '@/lib/ojt';
 import { showSnack } from '@/store/snackbar';
 import { useTheme } from '@/theme';
 import { clearOjtDay, setOjtDay, useOjtState } from '../queries';
 
-const fmtHours = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 
 /** Home: one tap "Worked today, 5 h", or what was logged, or the holiday name. */
 export function OjtTodayCard() {
@@ -27,7 +26,7 @@ export function OjtTodayCard() {
           <AppText variant="heading">{OJT_STATUS_LABEL[log.status]}</AppText>
           {log.hours > 0 ? (
             <AppText variant="caption" tone="secondary">
-              {fmtHours(log.hours)} logged today
+              {formatHours(log.hours)} logged today
             </AppText>
           ) : null}
         </View>
@@ -38,10 +37,10 @@ export function OjtTodayCard() {
     body = (
       <View style={{ gap: spacing.sm }}>
         <Button
-          label={`Worked today, ${fmtHours(s.hoursPerDay)}`}
+          label={`Worked today, ${formatHours(s.hoursPerDay)}`}
           onPress={() => {
             setOjtDay(s.userId, s.today, 'worked', s.hoursPerDay);
-            showSnack(`Logged ${fmtHours(s.hoursPerDay)} for today`, { label: 'Undo', onPress: () => clearOjtDay(s.userId, s.today) });
+            showSnack(`Logged ${formatHours(s.hoursPerDay)} for today`, { label: 'Undo', onPress: () => clearOjtDay(s.userId, s.today) });
           }}
         />
         <Button label="WFH, absent or other hours" variant="ghost" onPress={open} />
@@ -62,7 +61,20 @@ export function OjtTodayCard() {
     <Section
       title="OJT today"
       icon="briefcase-outline"
-      action={pastUnlogged > 0 ? <Chip label={`${pastUnlogged} not logged`} status="outline" accessibilityLabel={`${pastUnlogged} past days not logged`} /> : undefined}
+      action={
+        pastUnlogged > 0 ? (
+          // Tapping the count opens the OJT log, where the missing days can be filled in.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${pastUnlogged} past days not logged. Open the OJT log.`}
+            hitSlop={14}
+            onPress={() => router.push('/ojt')}
+            style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+          >
+            <Chip label={`${pastUnlogged} not logged`} status="outline" />
+          </Pressable>
+        ) : undefined
+      }
     >
       <View style={{ paddingVertical: spacing.lg }}>{body}</View>
     </Section>

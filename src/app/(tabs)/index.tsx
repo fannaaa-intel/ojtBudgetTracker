@@ -11,6 +11,7 @@ import { OjtTodayCard } from '@/features/ojt/components/OjtTodayCard';
 import { useProfile } from '@/features/profile/queries';
 import { TransactionRow } from '@/features/transactions/components/TransactionRow';
 import { useTransactions } from '@/features/transactions/hooks';
+import { greeting } from '@/lib/dates';
 import { formatPeso } from '@/lib/money';
 
 /** Home: today (hero), OJT today, this week, OJT progress, this month, recent entries. */
@@ -21,9 +22,11 @@ export default function Home() {
   const allowance = useNextAllowanceLabel();
   const bills = useBillsDueLine();
   const dueEssentials = useEssentials().filter((e) => e.status === 'overdue' || e.status === 'due_soon');
+  // Nickname, else the first name: "Good morning, Juan" stays on one line.
+  const name = profile?.user.nickname || profile?.user.name.trim().split(/\s+/)[0] || 'intern';
 
   return (
-    <Screen title={`Hi, ${profile?.user.nickname || profile?.user.name || 'intern'}`} subtitle={profile?.agency.shortName}>
+    <Screen title={`${greeting()}, ${name}`} subtitle={profile?.agency.shortName}>
       <Appear grow>
         <TodayCard />
       </Appear>

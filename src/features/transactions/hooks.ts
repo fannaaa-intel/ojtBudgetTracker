@@ -1,8 +1,8 @@
 import { useDbQuery } from '@/db/useDbQuery';
-import { getCategoryTree, listTransactions, listWallets, TX_TABLES } from './queries';
+import { getCategoryTree, listTransactions, listWallets, TX_TABLES, type TxListOptions } from './queries';
 
-export function useTransactions(opts: { limit?: number; date?: string } = {}) {
-  return useDbQuery(() => listTransactions(opts), TX_TABLES, [opts.limit, opts.date]);
+export function useTransactions(opts: TxListOptions = {}) {
+  return useDbQuery(() => listTransactions(opts), TX_TABLES, [opts.limit, opts.date, opts.kind, opts.search]);
 }
 
 export function useCategoryTree() {

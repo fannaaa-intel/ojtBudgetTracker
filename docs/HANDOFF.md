@@ -41,7 +41,13 @@ Read in this order: **CLAUDE.md** (rules) → **plan.md** (decisions + checklist
 | 4 Real phones + loose ends | ✅ plan.md §6b items 1–6 (`1fd101b`, build 4 `50476e8` installed and running — seen in the owner's screenshots) |
 | Tutorial video for co-interns | ✅ built 2026-11-13 (not committed yet) — `marketing/video/out/ojt-budget-tutorial.mp4`, ~74 s, English voice-over (en-US Emma) + English captions + original lo-fi + motion graphics. ⏳ owner watches it and asks for changes |
 
-Numbers: 32 test suites / **219 tests** passing · migrations `0000`–`0012` (all additive after 0000; 0010 = `holidays.region`, 0011 = `routes.trip`, 0012 = `budgets.days`) · 28 tables.
+Numbers: 33 test suites / **229 tests** passing · migrations `0000`–`0012` (all additive after 0000; 0010 = `holidays.region`, 0011 = `routes.trip`, 0012 = `budgets.days`) · 28 tables.
+
+**2026-12-15 (not committed yet, JS-only, no migration → EAS Update, no new APK):** review + polish
+round — see plan.md §6b revisions (Dec 15). Owner to check on the phone: Settings → OJT schedule → duty
+days; History search/filters; Income → Received; Reports comparison line; edit an expense → Log again today.
+`WeekdayPicker` (src/components) is the shared day picker; `formatHours` (src/lib/ojt.ts) is the one hours
+formatter; `formatDayHeading` / `formatShortDate` / `greeting` live in src/lib/dates.ts.
 
 **2026-11-25 (not committed yet, JS-only + additive migration → EAS Update, no new APK):**
 duty-day weekly budgets (owner: "₱1,000 covers Mon–Fri duty; Saturday/Sunday always vary; let the

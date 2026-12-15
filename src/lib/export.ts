@@ -5,6 +5,7 @@
  */
 import { formatDateLabel, type ISODate } from './dates';
 import { formatPeso } from './money';
+import { formatHoursNumber } from './ojt';
 
 /** 123450 → "1234.50", -500 → "-5.00" (spreadsheet-friendly, no symbol or commas). */
 export function centavosPlain(c: number): string {
@@ -56,7 +57,7 @@ export type OjtReportData = {
   byMonth: { label: string; amount: number }[];
 };
 
-const hours = (h: number) => (Number.isInteger(h) ? String(h) : h.toFixed(1));
+const hours = formatHoursNumber;
 
 /** A one-page "Total OJT cost" report, black on white, printable to PDF. */
 export function ojtReportHtml(d: OjtReportData): string {

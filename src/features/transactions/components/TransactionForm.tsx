@@ -18,12 +18,14 @@ type Props = {
   onSubmit: (input: TxInput) => void;
   /** Edit mode only. */
   onDelete?: () => void;
+  /** Edit mode only: log a copy of the saved entry for today. */
+  onDuplicate?: () => void;
   /** Extra fields rendered after the amount (e.g. income source picker). */
   extra?: ReactNode;
 };
 
 /** Expense / income form. Amount is typed in pesos and saved as integer centavos. */
-export function TransactionForm({ title, kind, initial, submitLabel, onSubmit, onDelete, extra }: Props) {
+export function TransactionForm({ title, kind, initial, submitLabel, onSubmit, onDelete, onDuplicate, extra }: Props) {
   const { typography } = useTheme();
   const wallets = useWallets();
   const categoryTree = useCategoryTree();
@@ -102,7 +104,8 @@ export function TransactionForm({ title, kind, initial, submitLabel, onSubmit, o
         />
       ) : null}
       <TextField label="Note (optional)" value={note} onChangeText={setNote} placeholder={kind === 'income' ? 'e.g. Baon from Mama' : 'e.g. Jollibee with team'} />
-      {onDelete ? <Button label="Delete" variant="secondary" onPress={onDelete} /> : null}
+      {onDuplicate ? <Button label="Log again today" variant="secondary" onPress={onDuplicate} /> : null}
+      {onDelete ? <Button label="Delete" variant="ghost" onPress={onDelete} /> : null}
     </Screen>
   );
 }

@@ -1,9 +1,10 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, count, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { incomeSources, transactions } from '@/db/schema';
 import { useDbQuery } from '@/db/useDbQuery';
 import { todayManila, type ISODate } from '@/lib/dates';
 import { daysBetween, nextPayDate, type PayFrequency } from '@/lib/paySchedule';
+import { addTransaction, getDefaultWalletId, notDeleted } from '../transactions/queries';
 
 export type IncomeSource = typeof incomeSources.$inferSelect;
 
@@ -50,4 +51,33 @@ export function upcomingAllowances(today: ISODate = todayManila()): Upcoming[] {
 
 export function useNextAllowance(): Upcoming | undefined {
   return useDbQuery(() => upcomingAllowances()[0], ['income_sources']);
+}
+
+/** True when income from this source was already logged today (so "Received" is not tapped twice). */
+export function receivedToday(sourceId: number, today: ISODate = todayManila()): boolean {
+  const n =
+    db
+      .select({ n: count() })
+      .from(transactions)
+      .where(and(notDeleted(), eq(transactions.kind, 'income'), eq(transactions.incomeSourceId, sourceId), eq(transactions.date, today)))
+      .get()?.n ?? 0;
+  return n > 0;
+}
+
+export function useReceivedToday(sourceId: number | undefined): boolean {
+  return useDbQuery(() => (sourceId == null ? false : receivedToday(sourceId)), ['transactions'], [sourceId]);
+}
+
+/** One tap: log the source's usual amount as income today, into Cash. Returns the transaction id (for Undo). */
+export function logReceived(userId: number, source: IncomeSource, amount: number = source.amount): number {
+  return addTransaction(userId, {
+    kind: 'income',
+    amount,
+    date: todayManila(),
+    categoryId: null,
+    walletId: getDefaultWalletId(),
+    incomeSourceId: source.id,
+    tags: [],
+    note: null,
+  });
 }

@@ -21,4 +21,5 @@ export { TextField } from './TextField';
 export { ThemeFade, transitionTheme } from './ThemeFade';
 export { ThemeSync } from './ThemeSync';
 export { ToggleRow } from './ToggleRow';
+export { WeekdayPicker } from './WeekdayPicker';
 export { reduceMotionNow, useReduceMotion } from './useReduceMotion';

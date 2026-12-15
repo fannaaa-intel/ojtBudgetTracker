@@ -44,7 +44,7 @@ export default function Gala() {
   function log() {
     if (total <= 0) return;
     const id = logGala(profile!.user.id, date, total, galaNote(place, parts, (c) => formatPeso(c)));
-    showSnack(`Gala ${formatPeso(total)} logged`, { label: 'Undo', onPress: () => softDeleteTransaction(id) });
+    showSnack(`${w('gala')} ${formatPeso(total)} logged`, { label: 'Undo', onPress: () => softDeleteTransaction(id) });
     router.back();
   }
 

@@ -56,8 +56,12 @@ export function CommuteQuickLog() {
   const beepPart = (beep?.oneWay ?? 0) * tripTimes(trip);
 
   function doLog() {
-    const r = logCommute(route!.id, trip, canBeep && payBeep ? beep!.beep!.id : null);
-    showSnack(`${labelNow('pamasahe')} ${formatPeso(r.amount)} logged`, { label: 'Undo', onPress: () => r.ids.forEach(softDeleteTransaction) });
+    try {
+      const r = logCommute(route!.id, trip, canBeep && payBeep ? beep!.beep!.id : null);
+      showSnack(`${labelNow('pamasahe')} ${formatPeso(r.amount)} logged`, { label: 'Undo', onPress: () => r.ids.forEach(softDeleteTransaction) });
+    } catch (e) {
+      showSnack(e instanceof Error ? e.message : 'Could not log the commute');
+    }
   }
 
   function onPress() {

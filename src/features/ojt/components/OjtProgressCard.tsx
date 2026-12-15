@@ -3,10 +3,10 @@ import { View } from 'react-native';
 import { AnimatedAmount, AppText, ListRow, ProgressBar, Section } from '@/components';
 import { formatDateLabel } from '@/lib/dates';
 import { formatPeso } from '@/lib/money';
+import { formatHours } from '@/lib/ojt';
 import { useTheme } from '@/theme';
 import { useOjtState } from '../queries';
 
-const fmtHours = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 
 /**
  * Hours done vs required (counting up) and the projected end date.
@@ -25,7 +25,7 @@ export function OjtProgressCard({ compact = false }: { compact?: boolean }) {
         {s.requiredHours ? (
           <>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.md }}>
-              <AnimatedAmount value={s.hoursDone} integer={false} format={fmtHours} variant="amountLarge" />
+              <AnimatedAmount value={s.hoursDone} integer={false} format={formatHours} variant="amountLarge" />
               <AppText tone="secondary">of {s.requiredHours} h</AppText>
             </View>
             <ProgressBar pct={p.pctDone ?? 0} height={8} />
@@ -38,7 +38,7 @@ export function OjtProgressCard({ compact = false }: { compact?: boolean }) {
             </AppText>
             {p.remainingHours && p.endDate ? (
               <AppText variant="caption" tone="muted">
-                {fmtHours(p.remainingHours)} left, {p.workdaysLeft} workdays
+                {formatHours(p.remainingHours)} left, {p.workdaysLeft} workdays
               </AppText>
             ) : null}
           </>

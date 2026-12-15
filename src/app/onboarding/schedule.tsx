@@ -1,9 +1,10 @@
 import { eq } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { AppText, Button, DateField, Screen, StepIndicator, TextField } from '@/components';
+import { AppText, Button, DateField, Screen, StepIndicator, TextField, WeekdayPicker } from '@/components';
 import { db } from '@/db/client';
 import { agencies, ojtProfile, users, wallets } from '@/db/schema';
+import { serializeWorkdays } from '@/lib/ojt';
 import { validateSchedule } from '@/lib/profile';
 import { parseLocation, REGION_REFERENCE } from '@/lib/distance';
 import { useOnboarding } from '@/store/onboarding';
@@ -14,7 +15,7 @@ export default function Schedule() {
   const [error, setError] = useState<string | null>(null);
 
   const check = validateSchedule({ startDate: d.startDate, hoursText: d.hoursPerDay, requiredText: d.requiredHours });
-  const valid = check.ok;
+  const valid = check.ok && d.workdays.length > 0;
 
   function finish() {
     if (d.agencyId == null || !check.ok) return;
@@ -51,6 +52,7 @@ export default function Schedule() {
             startDate: d.startDate,
             hoursPerDay: hours,
             requiredHours: required,
+            workdays: serializeWorkdays(d.workdays),
           })
           .run();
         tx.insert(wallets).values({ userId: user.id, name: 'Cash', type: 'cash', balance: 0 }).run();
@@ -81,7 +83,12 @@ export default function Schedule() {
         placeholder="e.g. 300"
         hint="Ask your school. You can add this later."
       />
-      <AppText variant="caption" tone="muted">Workdays: Monday to Friday. Holidays are skipped automatically.</AppText>
+      <WeekdayPicker
+        label="Duty days"
+        value={d.workdays}
+        onChange={(workdays) => d.set({ workdays })}
+        hint={d.workdays.length === 0 ? 'Pick at least one duty day.' : 'Holidays are skipped automatically. You can change this later.'}
+      />
       {error ? <AppText>{error}</AppText> : null}
     </Screen>
   );

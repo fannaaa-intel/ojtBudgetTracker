@@ -140,3 +140,27 @@ export function startOfWeek(d: ISODate): ISODate {
   const wd = weekday(d);
   return addDays(d, wd === 0 ? -6 : 1 - wd);
 }
+
+/** '2026-12-20' → 'Sun, Dec 20' (no year). */
+export function formatShortDate(d: ISODate): string {
+  const [, m, day] = d.split('-').map(Number);
+  return `${WEEKDAYS[weekday(d)]}, ${MONTHS[m - 1]} ${day}`;
+}
+
+/**
+ * Day heading for lists: 'Today', 'Yesterday', 'Tue, Dec 15' this year, or the full label with
+ * the year for other years (and for future dates nobody expects to see as "Today").
+ */
+export function formatDayHeading(d: ISODate, today: ISODate): string {
+  if (d === today) return 'Today';
+  if (d === addDays(today, -1)) return 'Yesterday';
+  return d.slice(0, 4) === today.slice(0, 4) ? formatShortDate(d) : formatDateLabel(d);
+}
+
+/** 'Good morning' (5–11), 'Good afternoon' (12–17) or 'Good evening', by the clock in Manila. */
+export function greeting(now: Date = new Date()): string {
+  const hour = new Date(now.getTime() + 8 * 3_600_000).getUTCHours();
+  if (hour >= 5 && hour < 12) return 'Good morning';
+  if (hour >= 12 && hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}

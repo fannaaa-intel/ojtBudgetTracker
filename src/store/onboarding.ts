@@ -14,6 +14,8 @@ export type OnboardingDraft = {
   startDate: string; // YYYY-MM-DD
   hoursPerDay: string; // text while editing
   requiredHours: string;
+  /** OJT duty days, 0 = Sunday … 6 = Saturday. */
+  workdays: number[];
 };
 
 type Store = OnboardingDraft & {
@@ -34,6 +36,7 @@ const initial: OnboardingDraft = {
   startDate: '2026-11-09',
   hoursPerDay: '5',
   requiredHours: '',
+  workdays: [1, 2, 3, 4, 5],
 };
 
 export const useOnboarding = create<Store>((set) => ({

@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { agencies, ojtProfile, users, type ThemePref } from '@/db/schema';
+import { serializeWorkdays } from '@/lib/ojt';
 import type { ScheduleValues } from '@/lib/profile';
 import { useThemePref } from '@/store/theme';
 
@@ -32,9 +33,10 @@ export function updateAgency(userId: number, agencyId: number): void {
   });
 }
 
-export function updateSchedule(userId: number, v: ScheduleValues): void {
+/** Save the OJT schedule. Workdays drive duty-day budgets, the end-date projection and reminders. */
+export function updateSchedule(userId: number, v: ScheduleValues, workdays: readonly number[]): void {
   db.update(ojtProfile)
-    .set({ startDate: v.startDate, hoursPerDay: v.hoursPerDay, requiredHours: v.requiredHours, updatedAt: now })
+    .set({ startDate: v.startDate, hoursPerDay: v.hoursPerDay, requiredHours: v.requiredHours, workdays: serializeWorkdays(workdays), updatedAt: now })
     .where(eq(ojtProfile.userId, userId))
     .run();
 }
