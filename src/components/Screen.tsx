@@ -3,6 +3,7 @@ import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, TextInput, View, 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
 import { AppText } from './AppText';
+import { ChristmasDecor } from './ChristmasDecor';
 
 type Props = {
   title?: string;
@@ -12,6 +13,10 @@ type Props = {
   footer?: ReactNode;
   /** false when a navigation header already covers the top inset (onboarding steps). */
   insetTop?: boolean;
+  /** Tab screens: seasonal decoration at the top (Christmas lights / parols, Dec 1 – Jan 6). */
+  festive?: boolean;
+  /** With `festive`, also light snow behind the header in dark mode (Home). */
+  snow?: boolean;
 };
 
 /** Space kept between a focused field and the keyboard / footer (room for its hint or error line). */
@@ -26,7 +31,7 @@ export const useRevealFocusedInput = () => useContext(RevealContext);
  * Keyboard-safe on every screen: the content area shrinks above the keyboard (Android draws
  * edge-to-edge, so the window itself no longer resizes) and the focused field scrolls into view.
  */
-export function Screen({ title, subtitle, children, scroll = true, footer, insetTop = true }: Props) {
+export function Screen({ title, subtitle, children, scroll = true, footer, insetTop = true, festive = false, snow = false }: Props) {
   const { colors, spacing } = useTheme();
   const outerRef = useRef<ComponentRef<typeof View>>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -74,6 +79,7 @@ export function Screen({ title, subtitle, children, scroll = true, footer, inset
 
   const body = (
     <View ref={contentRef} collapsable={false} style={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.xl }}>
+      {festive ? <ChristmasDecor snow={snow} /> : null}
       {title ? (
         <View style={{ gap: spacing.xs, marginTop: spacing.sm }}>
           <AppText variant="title" accessibilityRole="header">

@@ -13,6 +13,7 @@ import { todayManila } from '@/lib/dates';
 import { parseLabelMode } from '@/lib/labels';
 import { useLabelMode } from '@/store/labels';
 import { useLock } from '@/store/lock';
+import { useChristmasPref } from '@/store/season';
 import { useThemePref } from '@/store/theme';
 import { appliedMigrations, readAllTables } from './export';
 
@@ -84,6 +85,7 @@ export function restoreBackup(backup: Backup): void {
   const pref = expoDb.getFirstSync<{ theme_pref: string }>('SELECT theme_pref FROM users LIMIT 1')?.theme_pref;
   useThemePref.getState().setPref(pref === 'light' || pref === 'dark' ? pref : 'system');
   useLabelMode.getState().setMode(parseLabelMode(expoDb.getFirstSync<{ value: string }>(`SELECT value FROM app_settings WHERE key = 'labels'`)?.value));
+  useChristmasPref.getState().reload();
 }
 
 /** Erase everything the user entered (keeps the shipped fares, categories, agencies, holidays). */
@@ -99,5 +101,6 @@ export function eraseAllData(): void {
   }
   useThemePref.getState().setPref('system');
   useLabelMode.getState().setMode('taglish');
+  useChristmasPref.getState().setPref('on');
   useLock.getState().setLocked(false);
 }

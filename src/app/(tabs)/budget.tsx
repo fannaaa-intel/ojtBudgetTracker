@@ -17,7 +17,7 @@ export default function Budget() {
   const { w } = useLabels();
 
   return (
-    <Screen title="Budget">
+    <Screen title="Budget" festive>
       <Appear grow>
         <SafeToSpendCard />
       </Appear>

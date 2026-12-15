@@ -17,7 +17,7 @@ export default function More() {
   const { w } = useLabels();
   const barkada = !!profile && featuresFor(profile.user.region).barkada;
   return (
-    <Screen title="More">
+    <Screen title="More" festive>
       <Appear>
         <Section title="Track" icon="layers-outline">
           <ListRow icon="time-outline" title="OJT hours" subtitle="Your log and cost" onPress={() => router.push('/ojt')} />

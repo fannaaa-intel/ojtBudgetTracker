@@ -16,7 +16,7 @@ export default function Commute() {
   if (!profile) return null;
 
   return (
-    <Screen title="Commute" subtitle={due ? undefined : checked}>
+    <Screen title="Commute" subtitle={due ? undefined : checked} festive>
       {due ? (
         <Appear>
           <FaresCheckedBanner region={profile.user.region} />

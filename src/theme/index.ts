@@ -81,3 +81,16 @@ export function useTheme() {
   const colors = isDark ? darkColors : lightColors;
   return { colors, spacing, radius, typography, hairline, isDark };
 }
+
+/**
+ * Christmas lights (owner decision Dec 15, 2026): the ONE place colour is allowed, and only for the
+ * seasonal decoration (Dec 1 – Jan 6). Never use these for amounts, status or buttons.
+ * Bright on black so they read as lit bulbs; each has a softer glow for the halo.
+ */
+export const christmasBulbs = [
+  { bulb: '#FF4D4D', glow: '#FF2E2E' }, // red
+  { bulb: '#FFD54F', glow: '#FFC107' }, // gold
+  { bulb: '#4CD97B', glow: '#1FBF5A' }, // green
+  { bulb: '#5AB0FF', glow: '#2E8BFF' }, // blue
+  { bulb: '#FF8AD8', glow: '#FF5CC8' }, // pink
+] as const;

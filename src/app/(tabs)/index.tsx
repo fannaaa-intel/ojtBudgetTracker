@@ -26,7 +26,7 @@ export default function Home() {
   const name = profile?.user.nickname || profile?.user.name.trim().split(/\s+/)[0] || 'intern';
 
   return (
-    <Screen title={`${greeting()}, ${name}`} subtitle={profile?.agency.shortName}>
+    <Screen title={`${greeting()}, ${name}`} subtitle={profile?.agency.shortName} festive snow>
       <Appear grow>
         <TodayCard />
       </Appear>

@@ -12,7 +12,8 @@ export type SettingKey =
   | 'budget_alerts_sent' // JSON { "<budgetId>:<periodStart>": "near" | "over" }
   | 'lock_biometric' // '1' = fingerprint / Face ID unlock on
   | 'pin_failures' // JSON { n: number, at: epoch ms }
-  | 'labels'; // 'taglish' | 'english'
+  | 'labels' // 'taglish' | 'english'
+  | 'christmas'; // 'on' | 'off' (seasonal decoration, Dec 1 – Jan 6)
 
 export function getSetting(key: SettingKey): string | null {
   return db.select().from(appSettings).where(eq(appSettings.key, key)).get()?.value ?? null;

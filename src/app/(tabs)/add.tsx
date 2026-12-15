@@ -17,7 +17,7 @@ export default function Add() {
   if (!profile) return null;
 
   return (
-    <Screen title="Add" subtitle="Log in seconds.">
+    <Screen title="Add" subtitle="Log in seconds." festive>
       <Appear>
         <Section title={w('pagkain')} icon="restaurant-outline">
           <View style={{ paddingVertical: spacing.lg, gap: spacing.lg }}>
