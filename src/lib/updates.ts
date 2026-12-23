@@ -2,6 +2,7 @@
  * When the app may look for an app update (pure, no React). CLAUDE.md rule 4 exception:
  * the only network use is checking/downloading app updates — never user data.
  *   - automatically only 8:00 PM – 11:59 PM Asia/Manila (after OJT hours, no work interrupted)
+ *   - in the app, or in the background (Android decides the exact minute) → phone notification
  *   - at most once per CHECK_EVERY_MS while the app is open
  *   - the intern can always check by hand in Settings
  */
@@ -23,4 +24,14 @@ export function inUpdateWindow(now: Date): boolean {
 export function shouldAutoCheck(now: Date, lastCheckMs: number | null): boolean {
   if (!inUpdateWindow(now)) return false;
   return lastCheckMs == null || now.getTime() - lastCheckMs >= CHECK_EVERY_MS;
+}
+
+/**
+ * How to tell the intern a downloaded update is waiting: the snackbar while they are looking at the
+ * app, a phone notification otherwise. Each update is notified once.
+ */
+export function updateNotice(i: { appActive: boolean; notifyOn: boolean; updateId: string | null; lastNotifiedId: string | null }): 'snackbar' | 'notification' | 'none' {
+  if (i.appActive) return 'snackbar';
+  if (!i.notifyOn) return 'none';
+  return i.updateId != null && i.updateId === i.lastNotifiedId ? 'none' : 'notification';
 }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 576 576">
+  <!-- OJT Budget mark: two rising bars, the third one becomes the P of peso.
+       Same numbers as src/lib/logoMark.ts (the animated launch screen). Rebuild PNGs: scripts/make-logo.ps1 -->
+  <g fill="#0A0A0A">
+    <rect x="0" y="340" width="104" height="236" rx="52"/>
+    <rect x="140" y="200" width="104" height="376" rx="52"/>
+    <path fill-rule="evenodd" d="M280 52 A52 52 0 0 1 332 0 H408 A168 168 0 0 1 408 336 H384 V524 A52 52 0 0 1 280 524 Z M384 104 V232 H408 A64 64 0 0 0 408 104 Z"/>
+  </g>
+</svg>

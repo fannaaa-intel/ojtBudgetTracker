@@ -4,7 +4,8 @@ import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { getProfile } from '../profile/queries';
-import { askPermission, checkBudgetAlerts, configureNotifications, rescheduleAll } from './scheduler';
+import { restartIntoUpdate, updateReady } from '../updates/appUpdate';
+import { askPermission, checkBudgetAlerts, configureNotifications, rescheduleAll, UPDATE_ACTION } from './scheduler';
 
 /** Tables whose changes affect reminders. */
 const WATCHED = new Set(['transactions', 'ojt_days', 'ojt_profile', 'recurring_bills', 'bill_payments', 'restock_items', 'fare_rules', 'app_settings', 'budgets', 'holidays']);
@@ -46,7 +47,13 @@ export function NotificationSync() {
       if (s === 'active') kick();
     });
     const tap = Notifications.addNotificationResponseReceivedListener((r) => {
-      const url = r.notification.request.content.data?.url;
+      const data = r.notification.request.content.data;
+      if (data?.action === UPDATE_ACTION) {
+        // Opened from closed: the new version is already the one running, nothing left to do.
+        if (updateReady()) restartIntoUpdate();
+        return;
+      }
+      const url = data?.url;
       if (typeof url === 'string') router.push(url as Href);
     });
 

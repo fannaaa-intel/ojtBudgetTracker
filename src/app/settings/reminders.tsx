@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { AppText, Button, Chip, ChipRow, Screen, Section, ToggleRow } from '@/components';
 import { askPermission, getPrefs, notificationsAllowed, rescheduleAll, setPrefs } from '@/features/notifications/scheduler';
+import { backgroundCheckSupported } from '@/features/updates/backgroundCheck';
 import { hourLabel, type ReminderPrefs } from '@/lib/reminders';
 import { useTheme } from '@/theme';
 
 const HOURS = [18, 19, 20, 21];
 
-/** Turn each reminder on/off and pick the daily reminder time. All reminders are local (offline). */
+/** Turn each reminder on/off and pick the daily reminder time. All are made on the phone; only the app-update check uses internet. */
 export default function Reminders() {
   const { spacing } = useTheme();
   const [prefs, setState] = useState<ReminderPrefs>(() => getPrefs());
@@ -25,7 +26,7 @@ export default function Reminders() {
   };
 
   return (
-    <Screen insetTop={false} title="Reminders" subtitle="On this phone. They work offline.">
+    <Screen insetTop={false} title="Reminders" subtitle="Made on this phone, no account needed.">
       {allowed === false ? (
         <View style={{ gap: spacing.sm }}>
           <AppText tone="secondary">Notifications are off for this app.</AppText>
@@ -63,6 +64,14 @@ export default function Reminders() {
           <ToggleRow label="Check fares every 90 days" description="A nudge to compare with the posted fare matrix." value={prefs.fares} onChange={(fares) => update({ fares })} />
         </View>
       </Section>
+
+      {backgroundCheckSupported ? (
+        <Section title="App">
+          <View style={{ paddingVertical: spacing.sm, gap: spacing.sm }}>
+            <ToggleRow label="App updates" description="Looks for a new version between 8 PM and 12 AM, even when the app is closed. Needs internet." value={prefs.updates} onChange={(updates) => update({ updates })} />
+          </View>
+        </Section>
+      ) : null}
     </Screen>
   );
 }

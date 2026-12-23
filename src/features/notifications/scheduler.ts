@@ -22,6 +22,9 @@ import { getSetting, setSetting } from '../settings/appSettings';
 import { notDeleted } from '../transactions/queries';
 
 export const CHANNEL_ID = 'reminders';
+const UPDATES_CHANNEL_ID = 'updates';
+/** `data.action` of the "update ready" notification: tapping it restarts into the new version. */
+export const UPDATE_ACTION = 'restart-to-update';
 
 let configured = false;
 
@@ -35,6 +38,11 @@ export async function configureNotifications(): Promise<void> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'Reminders',
+      importance: Notifications.AndroidImportance.DEFAULT,
+      vibrationPattern: [0, 120],
+    });
+    await Notifications.setNotificationChannelAsync(UPDATES_CHANNEL_ID, {
+      name: 'App updates',
       importance: Notifications.AndroidImportance.DEFAULT,
       vibrationPattern: [0, 120],
     });
@@ -156,5 +164,24 @@ export async function checkBudgetAlerts(): Promise<void> {
     if (alerts.length) setSetting('budget_alerts_sent', JSON.stringify(sent));
   } catch {
     // ignore
+  }
+}
+
+/**
+ * "Update ready" on the phone, shown by the app itself (no push server, no token). Returns whether it was shown.
+ * Android 8+ needs the channel in the trigger; `channelId` alone means "now".
+ */
+export async function notifyUpdateReady(): Promise<boolean> {
+  try {
+    if (!(await notificationsAllowed())) return false;
+    await configureNotifications();
+    await Notifications.scheduleNotificationAsync({
+      identifier: 'app-update',
+      content: { title: 'OJT Budget has an update', body: 'It is already downloaded. Tap to open the new version.', data: { action: UPDATE_ACTION } },
+      trigger: Platform.OS === 'android' ? { channelId: UPDATES_CHANNEL_ID } : null,
+    });
+    return true;
+  } catch {
+    return false;
   }
 }

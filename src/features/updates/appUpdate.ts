@@ -5,8 +5,12 @@
  * In Expo Go and dev builds updates are disabled → status 'unavailable'.
  */
 import * as Updates from 'expo-updates';
+import { AppState } from 'react-native';
 import { create } from 'zustand';
+import { updateNotice } from '@/lib/updates';
 import { showSnack } from '@/store/snackbar';
+import { getPrefs, notifyUpdateReady } from '../notifications/scheduler';
+import { getSetting, setSetting } from '../settings/appSettings';
 
 export type UpdateStatus = 'idle' | 'unavailable' | 'checking' | 'downloading' | 'ready' | 'latest' | 'error';
 
@@ -24,6 +28,29 @@ export function updatesAvailable(): boolean {
 
 export function restartIntoUpdate(): void {
   Updates.reloadAsync().catch(() => showSnack('Close and reopen the app to finish the update.'));
+}
+
+/** A new version is downloaded and waits for a restart. */
+export const updateReady = () => useUpdateStatus.getState().status === 'ready';
+
+let offered = false;
+/** "Update ready · Restart" in the app, once per run. Settings keeps the Restart row after that. */
+export function offerRestart(): void {
+  if (offered || !updateReady()) return;
+  offered = true;
+  showSnack('Update ready. Restart to use it.', { label: 'Restart', onPress: restartIntoUpdate });
+}
+
+/** Tell the intern the update is ready: in the app if it is open, otherwise with a phone notification. */
+async function announceReady(updateId: string | null): Promise<void> {
+  const notice = updateNotice({
+    appActive: AppState.currentState === 'active',
+    notifyOn: getPrefs().updates,
+    updateId,
+    lastNotifiedId: getSetting('update_notified'),
+  });
+  if (notice === 'snackbar') offerRestart();
+  if (notice === 'notification' && (await notifyUpdateReady()) && updateId) setSetting('update_notified', updateId);
 }
 
 /**
@@ -44,8 +71,9 @@ export async function checkForAppUpdate(manual: boolean): Promise<void> {
   }
   lastCheckMs = Date.now();
   set('checking');
+  let found: Updates.UpdateCheckResult;
   try {
-    const found = await Updates.checkForUpdateAsync();
+    found = await Updates.checkForUpdateAsync();
     if (!found.isAvailable) {
       set('latest');
       if (manual) showSnack('You have the latest version.');
@@ -54,9 +82,10 @@ export async function checkForAppUpdate(manual: boolean): Promise<void> {
     set('downloading');
     await Updates.fetchUpdateAsync();
     set('ready');
-    showSnack('Update ready. Restart to use it.', { label: 'Restart', onPress: restartIntoUpdate });
   } catch {
     set('error');
     if (manual) showSnack('Could not check for updates. Check your internet and try again.');
+    return;
   }
+  await announceReady(found.manifest?.id ?? null).catch(() => {});
 }

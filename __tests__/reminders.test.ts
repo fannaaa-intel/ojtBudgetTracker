@@ -56,7 +56,7 @@ describe('planReminders', () => {
     expect(planReminders({ ...base, prefs: only, fareCheckOn: '2026-11-20' })[0].key).toBe('fares:2026-11-20');
   });
   it('everything off → nothing scheduled', () => {
-    const off = { daily: false, dailyHour: 19, ojt: false, bills: false, budgets: false, essentials: false, fares: false };
+    const off = { daily: false, dailyHour: 19, ojt: false, bills: false, budgets: false, essentials: false, fares: false, updates: false };
     expect(planReminders({ ...base, prefs: off, fareCheckOn: '2026-11-20' })).toEqual([]);
   });
 });

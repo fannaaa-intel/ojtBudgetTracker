@@ -1,4 +1,4 @@
-import { CHECK_EVERY_MS, inUpdateWindow, manilaHour, shouldAutoCheck } from '../src/lib/updates';
+import { CHECK_EVERY_MS, inUpdateWindow, manilaHour, shouldAutoCheck, updateNotice } from '../src/lib/updates';
 
 // Times written in UTC; Manila = UTC+8.
 const manila = (hh: number, mm = 0) => new Date(Date.UTC(2026, 10, 13, hh - 8, mm));
@@ -24,5 +24,21 @@ describe('app update window (8 PM – 12 AM Manila)', () => {
     expect(shouldAutoCheck(t, t.getTime() - 5 * 60 * 1000)).toBe(false);
     expect(shouldAutoCheck(t, t.getTime() - CHECK_EVERY_MS)).toBe(true);
     expect(shouldAutoCheck(manila(10), null)).toBe(false);
+  });
+});
+
+describe('telling the intern an update is ready', () => {
+  const base = { appActive: false, notifyOn: true, updateId: 'b', lastNotifiedId: 'a' };
+
+  it('uses the snackbar while the app is open, a phone notification otherwise', () => {
+    expect(updateNotice({ ...base, appActive: true })).toBe('snackbar');
+    expect(updateNotice(base)).toBe('notification');
+    expect(updateNotice({ ...base, lastNotifiedId: null })).toBe('notification');
+  });
+
+  it('notifies once per update and respects the Reminders switch', () => {
+    expect(updateNotice({ ...base, lastNotifiedId: 'b' })).toBe('none');
+    expect(updateNotice({ ...base, notifyOn: false })).toBe('none');
+    expect(updateNotice({ ...base, updateId: null, lastNotifiedId: null })).toBe('notification');
   });
 });

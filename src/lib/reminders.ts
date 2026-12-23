@@ -15,9 +15,11 @@ export type ReminderPrefs = {
   budgets: boolean;
   essentials: boolean;
   fares: boolean;
+  /** Look for app updates in the background (8 PM – 12 AM) and notify when one is ready. */
+  updates: boolean;
 };
 
-export const DEFAULT_PREFS: ReminderPrefs = { daily: true, dailyHour: 19, ojt: true, bills: true, budgets: true, essentials: true, fares: true };
+export const DEFAULT_PREFS: ReminderPrefs = { daily: true, dailyHour: 19, ojt: true, bills: true, budgets: true, essentials: true, fares: true, updates: true };
 export const OJT_REMINDER_HOUR = 18;
 export const MORNING_HOUR = 8;
 export const HORIZON_DAYS = 21;
@@ -30,7 +32,7 @@ export function parsePrefs(json: string | null): ReminderPrefs {
     const p = JSON.parse(json) as Partial<ReminderPrefs>;
     const hour = Number.isInteger(p.dailyHour) && p.dailyHour! >= 0 && p.dailyHour! <= 23 ? p.dailyHour! : DEFAULT_PREFS.dailyHour;
     const flag = (k: keyof ReminderPrefs) => (typeof p[k] === 'boolean' ? (p[k] as boolean) : (DEFAULT_PREFS[k] as boolean));
-    return { daily: flag('daily'), dailyHour: hour, ojt: flag('ojt'), bills: flag('bills'), budgets: flag('budgets'), essentials: flag('essentials'), fares: flag('fares') };
+    return { daily: flag('daily'), dailyHour: hour, ojt: flag('ojt'), bills: flag('bills'), budgets: flag('budgets'), essentials: flag('essentials'), fares: flag('fares'), updates: flag('updates') };
   } catch {
     return DEFAULT_PREFS;
   }

@@ -19,7 +19,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-monochrome.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundImage": "./assets/adaptive-background.png",
+        "backgroundColor": "#0A0A0A"
       },
       "permissions": [
         "android.permission.USE_BIOMETRIC",
@@ -52,7 +53,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 140,
+          "imageWidth": 120,
           "resizeMode": "contain",
           "backgroundColor": "#FFFFFF",
           "dark": {
@@ -61,7 +62,8 @@
           }
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-background-task"
     ],
     "experiments": {
       "typedRoutes": true

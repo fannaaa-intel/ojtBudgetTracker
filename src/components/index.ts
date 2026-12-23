@@ -8,6 +8,7 @@ export { BarChart, HBarRow } from './BarChart';
 export { Button } from './Button';
 export { Chip, ChipRow } from './Chip';
 export { DateField } from './DateField';
+export { LaunchScreen } from './LaunchScreen';
 export { ListRow, Section } from './ListRow';
 export { Logo } from './Logo';
 export { OptionRow } from './OptionRow';

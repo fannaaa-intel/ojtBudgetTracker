@@ -41,7 +41,21 @@ Read in this order: **CLAUDE.md** (rules) → **plan.md** (decisions + checklist
 | 4 Real phones + loose ends | ✅ plan.md §6b items 1–6 (`1fd101b`, build 4 `50476e8` installed and running — seen in the owner's screenshots) |
 | Tutorial video for co-interns | ✅ built 2026-11-13 (not committed yet) — `marketing/video/out/ojt-budget-tutorial.mp4`, ~74 s, English voice-over (en-US Emma) + English captions + original lo-fi + motion graphics. ⏳ owner watches it and asks for changes |
 
-Numbers: 34 test suites / **240 tests** passing · migrations `0000`–`0012` (all additive after 0000; 0010 = `holidays.region`, 0011 = `routes.trip`, 0012 = `budgets.days`) · 28 tables.
+Numbers: 36 test suites / **248 tests** passing · migrations `0000`–`0012` (all additive after 0000; 0010 = `holidays.region`, 0011 = `routes.trip`, 0012 = `budgets.days`) · 28 tables.
+
+**2026-12-23 New logo, animated launch screen, update notification** (shipped as an EAS Update for runtime 0.2.0; owner said no APK build now).
+- **Waiting for the next APK:** home-screen icon, native launch image, notification while the app is closed. When the owner asks for that APK:
+  bump `version` to 0.3.0 and `android.versionCode` to 5 first. After it, updates go to 0.3.0 only: phones on 0.2.0 must install it.
+- The installed 0.2.0 APK has no `expo-background-task` / `expo-task-manager`: importing them at the top of a file would crash it at startup.
+  `backgroundCheck.ts` loads them only if present (`__tests__/backgroundCheck.test.ts`); keep it that way until nobody runs 0.2.0.
+- Entry is now `index.js`: it imports `src/features/updates/backgroundCheck.ts` first, because the background task must exist
+  when Android starts the app without a screen. Don't move it into a route file (expo-router loads those lazily).
+- `checkForAppUpdate()` announces through `updateNotice()` (`src/lib/updates.ts`): snackbar if the app is open, phone notification if not.
+  A background-downloaded update is applied when the notification is tapped or on the next cold start.
+- `LaunchScreen` size = `LAUNCH_LOGO_SIZE` = splash `imageWidth` in app.json (tested). Timings: `LAUNCH` in `src/lib/motion.ts`.
+- Logo change → edit `assets/brand/logo-mark.svg` + `src/lib/logoMark.ts`, run `scripts/make-logo.ps1`, new APK.
+- Can't be tested in Expo Go: the icon, native launch screen, background check. Owner phone check: icon on the home screen; launch in light + dark;
+  then publish a small update, close the app, and wait for the notification between 8 PM and 12 AM (Android may delay it to save battery).
 
 **2026-12-15 Christmas look** (JS-only → EAS Update): `ChristmasDecor` via `<Screen festive>` on the tabs (snow on by
 default; motion = native-driver clocks + `waveKeyframes`). Bulb colours live in `christmasBulbs` (theme) — the only colour exception. Turns itself off after Jan 6;
@@ -265,7 +279,7 @@ owner checks are listed in each.
   change cross-fades. The root layout wraps the Stack + Snackbar in a captured View (`screenRef`);
   ThemeFade is a sibling on top of it, under LockGate.
 - **Logo assets** in `assets/` were generated from `assets/brand/logo-source.png` (transparent PNG);
-  in-app logo is tinted with the theme text colour (`src/components/Logo.tsx`).
+  in-app logo is tinted with the theme text colour (`src/components/Logo.tsx`). **Replaced Dec 23, 2026** — see the top of §2 notes; `logo-source.png` is the old logo.
 
 ## 6. Design direction (owner request, Nov 12 2026)
 

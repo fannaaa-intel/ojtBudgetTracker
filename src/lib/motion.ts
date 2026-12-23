@@ -19,6 +19,38 @@ export const MOTION = {
   snackMs: 220,
 } as const;
 
+/**
+ * Launch screen choreography (ms). Each movement stays ≤ 300 ms; the whole intro is about a second,
+ * because the app is opened many times a day.
+ */
+export const LAUNCH = {
+  /** The full mark (left by the native launch screen) folds down into three dots. */
+  foldMs: 180,
+  /** The bowl tucks in first; its bar sinks only after that, so nothing is left hanging in the air. */
+  bowlFoldMs: 80,
+  /** Each bar rising, one after another. */
+  riseMs: 280,
+  riseStaggerMs: 70,
+  /** The P's bowl sweeping out of the third bar, starting before that bar has settled. */
+  bowlDelayMs: 300,
+  bowlMs: 220,
+  /** The name sliding up under the mark. */
+  nameDelayMs: 380,
+  nameMs: 260,
+  /** A moment to read it, then the screen lifts away. */
+  holdMs: 180,
+  exitMs: 260,
+  /** Never keep the app covered longer than this once it is ready, whatever happens to the animation. */
+  failsafeMs: 3000,
+} as const;
+
+/** Length of the intro before the exit starts, not counting the hold. */
+export function launchIntroMs(): number {
+  const L = LAUNCH;
+  const bars = L.riseMs + 2 * L.riseStaggerMs;
+  return L.bowlFoldMs + L.foldMs + Math.max(bars, L.bowlDelayMs + L.bowlMs, L.nameDelayMs + L.nameMs);
+}
+
 /** Delay before item `index` appears; capped so long lists don't keep the user waiting. */
 export function staggerDelay(index: number, base = 0): number {
   const i = Math.max(0, Math.min(Math.floor(index), MOTION.maxStaggered));
